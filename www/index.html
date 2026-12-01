@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 </head>
 <body>
   <div class="app-shell">
@@ -23,7 +23,7 @@
         </div>
         <div>
           <h1>Ezan Vakti <span class="badge">PRO</span></h1>
-          <p class="subtitle">Çevrimdışı Namaz Vakitleri &amp; Akıllı Bildirim</p>
+          <p class="subtitle">Canlı Bildirim Çubuğu • Özel Sesler • Sure Kitaplığı</p>
         </div>
       </div>
 
@@ -43,137 +43,220 @@
       </div>
     </header>
 
-    <!-- Şehir ve Tarih Seçici -->
-    <section class="location-bar card">
-      <div class="select-group">
-        <label for="citySelect">Şehir / İlçe</label>
-        <select id="citySelect"></select>
-      </div>
-      <div class="date-display">
-        <div id="gregorianDate" class="gregorian">--</div>
-        <div id="hijriDate" class="hijri">--</div>
-      </div>
-    </section>
+    <!-- Alt/Üst Sekme Navigasyonu -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-vakitler" role="tab" aria-selected="true">
+        <span>🕌 Vakitler</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-sesler" role="tab" aria-selected="false">
+        <span>🔔 Ses &amp; Bildirim</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-kitaplik" role="tab" aria-selected="false">
+        <span>📖 Kitaplık</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-araclar" role="tab" aria-selected="false">
+        <span>🧭 Pusula &amp; Zikir</span>
+      </button>
+    </nav>
 
-    <!-- Ana Geri Sayım Kartı -->
-    <section class="hero-card">
-      <div class="hero-top">
-        <div>
-          <span class="next-label">Sıradaki Vakit</span>
-          <h2 id="nextPrayerName">--</h2>
+    <!-- SEKME 1: VAKİTLER -->
+    <main id="tab-vakitler" class="tab-panel active">
+      <section class="location-bar card">
+        <div class="select-group">
+          <label for="citySelect">Şehir / İlçe</label>
+          <select id="citySelect"></select>
         </div>
-        <div class="live-clock" id="liveClock">00:00:00</div>
-      </div>
-
-      <div class="countdown-wrapper">
-        <div class="countdown-timer" id="countdownTimer">00:00:00</div>
-        <p class="countdown-sub" id="countdownSub">Vaktin girmesine kalan süre</p>
-      </div>
-
-      <div class="progress-container">
-        <div class="progress-bar" id="prayerProgress" style="width: 0%"></div>
-      </div>
-
-      <div class="hero-footer">
-        <span id="notifStatusBadge" class="status-pill">Bildirim Durumu: Kontrol ediliyor...</span>
-        <span id="coordsText" class="coords-info">--</span>
-      </div>
-    </section>
-
-    <!-- 6 Vakit Kartları -->
-    <section class="prayers-grid" id="prayersGrid"></section>
-
-    <!-- Bildirim ve Ses Ayarları Kartı -->
-    <section class="card notif-panel">
-      <div class="tool-header">
-        <div>
-          <h3>Arka Plan Bildirim &amp; Ezan Sesi Ayarları</h3>
-          <p class="panel-desc">Ekran ve uygulama kapalıyken bildirim almak için tercihlerinizi seçin.</p>
+        <div class="date-display">
+          <div id="gregorianDate" class="gregorian">--</div>
+          <div id="hijriDate" class="hijri">--</div>
         </div>
-        <label class="toggle-switch dark-switch">
-          <input type="checkbox" id="masterNotifToggle" />
-          <span class="slider"></span>
-          <span>Bildirimler</span>
-        </label>
-      </div>
+      </section>
 
-      <div class="sound-selector-row">
-        <div class="select-group flex-1">
-          <label for="soundSelect">Ezan / Uyarı Sesi Seçimi</label>
-          <select id="soundSelect">
-            <option value="ezan_saba">1. Saba Makamı Ezan Çağrısı (Klasik)</option>
-            <option value="ezan_hicaz">2. Hicaz Makamı Ezan Çağrısı</option>
-            <option value="huzur_ney">3. Yumuşak Ney / Huzur Melodisi</option>
-            <option value="kisa_uyari">4. Kısa Akustik Bildirim Sesi</option>
-            <option value="sessiz">5. Sadece Titreşim / Sessiz Bildirim</option>
-          </select>
+      <section class="hero-card">
+        <div class="hero-top">
+          <div>
+            <span class="next-label">Sıradaki Vakit</span>
+            <h2 id="nextPrayerName">--</h2>
+          </div>
+          <div class="live-clock" id="liveClock">00:00:00</div>
         </div>
-        <button id="previewSoundBtn" class="icon-btn accent-outline">
-          <span id="previewBtnText">Sesi Dinle</span>
-        </button>
-        <button id="testNotifBtn" class="icon-btn primary-btn">
-          <span>Bildirimi Test Et</span>
-        </button>
-      </div>
 
-      <div class="prayer-toggles" id="prayerToggles">
-        <!-- Vakit bazlı bildirim anahtarları JS ile doldurulur -->
-      </div>
-    </section>
+        <div class="countdown-wrapper">
+          <div class="countdown-timer" id="countdownTimer">00:00:00</div>
+          <p class="countdown-sub" id="countdownSub">Vaktin girmesine kalan süre</p>
+        </div>
 
-    <!-- Alt Araçlar: Kıble Pusulası & Zikirmatik -->
-    <section class="tools-grid">
-      <!-- Kıble Pusulası -->
-      <div class="card tool-card">
+        <div class="progress-container">
+          <div class="progress-bar" id="prayerProgress" style="width: 0%"></div>
+        </div>
+
+        <div class="hero-footer">
+          <span id="notifStatusBadge" class="status-pill">Bildirim Durumu: Kontrol ediliyor...</span>
+          <span id="coordsText" class="coords-info">--</span>
+        </div>
+      </section>
+
+      <section class="prayers-grid" id="prayersGrid"></section>
+
+      <!-- Bildirim Paneli Canlı Önizleme Kutusu -->
+      <section class="card ongoing-preview-card">
         <div class="tool-header">
-          <h3>Kıble Pusulası</h3>
-          <span class="pill" id="qiblaAngleBadge">--°</span>
+          <div>
+            <h3>Bildirim Paneli Sabit Bilgi Çubuğu</h3>
+            <p class="panel-desc">Telefonunuzun bildirim çubuğunda sürekli açık kalacak özet görünümü.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="ongoingBarToggle" />
+            <span class="slider"></span>
+            <span>Sabit Çubuk</span>
+          </label>
         </div>
-        <div class="compass-box">
-          <div class="compass-dial" id="compassDial">
-            <span class="dir n">K</span>
-            <span class="dir e">D</span>
-            <span class="dir s">G</span>
-            <span class="dir w">B</span>
-            <div class="qibla-needle" id="qiblaNeedle">
-              <div class="kaaba-marker" title="Kabe Yönü">🕋</div>
+        <div class="android-notif-mockup">
+          <div class="mockup-head">
+            <span>🕌 Ezan Vakti Pro • Şimdi</span>
+            <span id="mockupNextTag">Sıradaki: --</span>
+          </div>
+          <div class="mockup-title" id="mockupTitle">-- vaktine -- dk kaldı</div>
+          <div class="mockup-body" id="mockupBody">İmsak -- • Güneş -- • Öğle -- • İkindi -- • Akşam -- • Yatsı --</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SEKME 2: SES YÜKLEME & BİLDİRİM AYARLARI -->
+    <main id="tab-sesler" class="tab-panel">
+      <section class="card notif-panel">
+        <div class="tool-header">
+          <div>
+            <h3>Vakit Bildirimleri &amp; Alarm Ayarı</h3>
+            <p class="panel-desc">Ekran ve uygulama tamamen kapalıyken vakit girdiğinde sesli bildirim çalar.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="masterNotifToggle" />
+            <span class="slider"></span>
+            <span>Aktif</span>
+          </label>
+        </div>
+
+        <div class="sound-selector-row">
+          <div class="select-group flex-1">
+            <label for="soundSelect">Aktif Bildirim Sesi</label>
+            <select id="soundSelect"></select>
+          </div>
+          <button id="previewSoundBtn" class="icon-btn accent-outline">
+            <span id="previewBtnText">Sesi Dinle</span>
+          </button>
+          <button id="testNotifBtn" class="icon-btn primary-btn">
+            <span>Bildirimi Test Et</span>
+          </button>
+        </div>
+
+        <div class="prayer-toggles" id="prayerToggles"></div>
+      </section>
+
+      <!-- Özel Ses Dosyası Yükleme Ekranı -->
+      <section class="card upload-panel">
+        <div class="tool-header">
+          <div>
+            <h3>Özel Ses Dosyası Yükle</h3>
+            <p class="panel-desc">Telefonunuzdaki MP3, WAV, OGG veya M4A ezan/ilahi kayıtlarını yükleyip bildirim sesi yapın.</p>
+          </div>
+        </div>
+
+        <label class="upload-dropzone" for="customAudioInput">
+          <input type="file" id="customAudioInput" accept="audio/*" />
+          <div class="upload-icon">🎵</div>
+          <div class="upload-title">Ses Dosyası Seçmek İçin Dokunun</div>
+          <div class="upload-sub">MP3, WAV, OGG, M4A desteklenir (Önerilen: 5–60 saniye)</div>
+        </label>
+
+        <div id="customSoundsList" class="custom-sounds-list">
+          <!-- Yüklenen özel sesler JS ile listelenir -->
+        </div>
+      </section>
+    </main>
+
+    <!-- SEKME 3: KİTAPLIK (YASİN VE ÖNEMLİ SURELER) -->
+    <main id="tab-kitaplik" class="tab-panel">
+      <section class="card library-header-card">
+        <div class="tool-header">
+          <div>
+            <h3>Kur'an-ı Kerim Sure Kitaplığı</h3>
+            <p class="panel-desc">Çevrimdışı Arapça metin, Türkçe okunuş ve meal (Yasin-i Şerif ve namaz sureleri).</p>
+          </div>
+          <div class="font-controls">
+            <button id="fontDownBtn" class="small-btn" title="Yazıyı Küçült">A-</button>
+            <button id="fontUpBtn" class="small-btn" title="Yazıyı Büyüt">A+</button>
+          </div>
+        </div>
+
+        <div class="surah-pills" id="surahPills"></div>
+
+        <div class="reading-options">
+          <label class="mini-check"><input type="checkbox" id="showArabicCheck" checked /> Arapça Metin</label>
+          <label class="mini-check"><input type="checkbox" id="showTranslitCheck" checked /> Türkçe Okunuş</label>
+          <label class="mini-check"><input type="checkbox" id="showMealCheck" checked /> Türkçe Meal</label>
+        </div>
+      </section>
+
+      <section class="card surah-reader" id="surahReader">
+        <!-- Seçilen sure içeriği JS ile doldurulur -->
+      </section>
+    </main>
+
+    <!-- SEKME 4: KIBLE PUSULASI & ZİKİRMATİK -->
+    <main id="tab-araclar" class="tab-panel">
+      <section class="tools-grid">
+        <div class="card tool-card">
+          <div class="tool-header">
+            <h3>Kıble Pusulası</h3>
+            <span class="pill" id="qiblaAngleBadge">--°</span>
+          </div>
+          <div class="compass-box">
+            <div class="compass-dial" id="compassDial">
+              <span class="dir n">K</span>
+              <span class="dir e">D</span>
+              <span class="dir s">G</span>
+              <span class="dir w">B</span>
+              <div class="qibla-needle" id="qiblaNeedle">
+                <div class="kaaba-marker" title="Kabe Yönü">🕋</div>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="tool-footer">
-          <span id="kaabaDistance">Kabe Mesafesi: -- km</span>
-          <button id="compassPermBtn" class="small-btn">Pusula Sensörü</button>
-        </div>
-      </div>
-
-      <!-- Zikirmatik -->
-      <div class="card tool-card">
-        <div class="tool-header">
-          <h3>Dijital Zikirmatik</h3>
-          <div class="target-pills">
-            <button class="target-btn active" data-target="33">33</button>
-            <button class="target-btn" data-target="99">99</button>
-            <button class="target-btn" data-target="0">∞</button>
+          <div class="tool-footer">
+            <span id="kaabaDistance">Kabe Mesafesi: -- km</span>
+            <button id="compassPermBtn" class="small-btn">Pusula Sensörü</button>
           </div>
         </div>
 
-        <div class="zikr-display">
-          <div class="zikr-count" id="zikrCount">0</div>
-          <div class="zikr-meta">Tur: <span id="zikrLap">0</span> • Hedef: <span id="zikrTargetText">33</span></div>
-        </div>
+        <div class="card tool-card">
+          <div class="tool-header">
+            <h3>Dijital Zikirmatik</h3>
+            <div class="target-pills">
+              <button class="target-btn active" data-target="33">33</button>
+              <button class="target-btn" data-target="99">99</button>
+              <button class="target-btn" data-target="0">∞</button>
+            </div>
+          </div>
 
-        <div class="zikr-actions">
-          <button id="zikrTapBtn" class="tap-btn">ZİKİR ÇEK (+1)</button>
-          <button id="zikrResetBtn" class="reset-btn">Sıfırla</button>
+          <div class="zikr-display">
+            <div class="zikr-count" id="zikrCount">0</div>
+            <div class="zikr-meta">Tur: <span id="zikrLap">0</span> • Hedef: <span id="zikrTargetText">33</span></div>
+          </div>
+
+          <div class="zikr-actions">
+            <button id="zikrTapBtn" class="tap-btn">ZİKİR ÇEK (+1)</button>
+            <button id="zikrResetBtn" class="reset-btn">Sıfırla</button>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
 
     <footer class="app-footer">
-      <p>Ezan Vakti Pro • Diyanet Uyumlu Hesaplama • Android Yerel Alarm Zamanlayıcı</p>
+      <p>Ezan Vakti Pro • Sürekli Bildirim Çubuğu • Özel Ezan Sesleri • Çevrimdışı Kitaplık</p>
     </footer>
   </div>
 
+  <script src="surahs.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
