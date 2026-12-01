@@ -1,0 +1,16 @@
+{
+  "name": "ezan-vakti-pro",
+  "version": "1.0.0",
+  "description": "Arka plan ezan bildirimli Android namaz vakitleri uygulaması",
+  "scripts": {
+    "android:init": "npx cap add android && mkdir -p android/app/src/main/res/raw && cp android-res-raw/*.wav android/app/src/main/res/raw/ && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/local-notifications": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}

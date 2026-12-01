@@ -1,0 +1,13 @@
+{
+  "appId": "com.ezanvaktipro.app",
+  "appName": "Ezan Vakti Pro",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#10b981",
+      "sound": "ezan_saba.wav"
+    }
+  }
+}
