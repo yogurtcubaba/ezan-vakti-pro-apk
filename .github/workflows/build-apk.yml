@@ -1,0 +1,46 @@
+name: Android APK Derle
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: Node.js Kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Java 17 Kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Bağımlılıkları Yükle ve Android Projesini Oluştur
+        run: |
+          npm install
+          npx cap add android
+          mkdir -p android/app/src/main/res/raw
+          cp android-res-raw/*.wav android/app/src/main/res/raw/
+          # AndroidManifest.xml içine tam zamanlı alarm izinlerini ekle
+          sed -i 's|<application|<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <application|' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+
+      - name: Debug APK Derle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: APK Dosyasını Yayınla (Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: EzanVaktiPro-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
