@@ -172,7 +172,6 @@ const SOUND_PROFILES = {
   }
 };
 
-// Astronomik Hesaplama
 const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;
 const fixAngle = (a) => a - 360 * Math.floor(a / 360);
@@ -256,7 +255,6 @@ function calculateQibla(lat, lng) {
   return { bearing: Math.round(bearing * 10) / 10, distance: Math.round(distance) };
 }
 
-// Ses Önizleme Sentezleyici
 class SoundPreviewer {
   constructor() {
     this.ctx = null;
@@ -314,7 +312,6 @@ class SoundPreviewer {
   }
 }
 
-// Durum Yönetimi
 const defaultEnabledPrayers = {
   fajr: true,
   sunrise: false,
@@ -337,6 +334,8 @@ const state = {
 
 const previewer = new SoundPreviewer();
 let customAudioPlayer = null;
+let lastPanelSignature = "";
+let lastPanelUpdateMs = 0;
 
 function playSelectedSound(onEnd) {
   if (state.selectedSound === "custom_file" && state.customSoundData) {
@@ -359,9 +358,6 @@ function playSelectedSound(onEnd) {
   previewer.play(state.selectedSound, onEnd);
 }
 
-// ==========================================================
-// Android Yerel Bildirim & Sürekli Panel Bildirimi
-// ==========================================================
 function getLocalNotificationsPlugin() {
   return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications
     ? window.Capacitor.Plugins.LocalNotifications
@@ -381,16 +377,30 @@ async function setupAndroidChannels(LocalNotifications) {
       sound: p.rawSound
     }).catch(() => {});
   }
+  await LocalNotifications.createChannel({
+    id: "vakit_panel_sabit_v1",
+    name: "Günlük Namaz Vakitleri Paneli",
+    description: "Üst panelde günlük namaz vakitlerini gösterir",
+    importance: 2,
+    visibility: 1,
+    vibration: false,
+    sound: undefined
+  }).catch(() => {});
 }
 
+// Vakit girdiğinde her vakit için 1 kez bildirim kurar
 async function syncBackgroundAlarms() {
   const badgeEl = document.getElementById("notifStatusBadge");
   const LocalNotifications = getLocalNotificationsPlugin();
 
   if (!state.notifEnabled) {
     badgeEl.textContent = "Arka Plan Bildirimi: Kapalı";
+    lastPanelSignature = "";
     if (LocalNotifications) {
-      await LocalNotifications.cancel({ notifications: [{ id: 7777 }] }).catch(() => {});
+      const pending = await LocalNotifications.getPending().catch(() => ({ notifications: [] }));
+      if (pending.notifications && pending.notifications.length > 0) {
+        await LocalNotifications.cancel({ notifications: pending.notifications }).catch(() => {});
+      }
     }
     return;
   }
@@ -419,7 +429,7 @@ async function syncBackgroundAlarms() {
       const notifications = [];
       let idCounter = 1001;
 
-      for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+      for (let dayOffset = 0; dayOffset < 3; dayOffset++) {
         const targetDate = new Date(now);
         targetDate.setDate(now.getDate() + dayOffset);
         const times = calculatePrayerTimes(
@@ -436,8 +446,8 @@ async function syncBackgroundAlarms() {
             const timeStr = fireAt.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
             notifications.push({
               id: idCounter++,
-              title: `${meta.label} Vakti Girdi (${timeStr})`,
-              body: `${state.location.name} için ${meta.label.toLowerCase()} namazı vakti.`,
+              title: `${meta.label} Vakti (${timeStr})`,
+              body: `${state.location.name} için ${meta.label.toLowerCase()} vakti girdi.`,
               channelId: profile.channelId,
               schedule: {
                 at: fireAt,
@@ -451,7 +461,9 @@ async function syncBackgroundAlarms() {
       if (notifications.length > 0) {
         await LocalNotifications.schedule({ notifications });
       }
-      badgeEl.textContent = `Aktif • ${notifications.length} Vakit Alarmı Kurulu`;
+      badgeEl.textContent = `Aktif • ${notifications.length} Tek Seferlik Vakit Bildirimi Kurulu`;
+      lastPanelSignature = "";
+      tick();
     } catch (err) {
       badgeEl.textContent = "Android Alarm Hatası";
       console.error(err);
@@ -464,36 +476,36 @@ async function syncBackgroundAlarms() {
   }
 }
 
-let lastOngoingText = "";
-
-async function refreshPersistentPanelNotification(locName, prayerLabel, prayerTimeStr, diffMs) {
+// Üst panelde kaydırınca tüm vakitleri gösterir; dakikada en fazla 1 kez ve yalnızca metin değişince günceller
+async function updateTopPanelPrayerTimes(locName, nextLabel, nextTimeStr, todayTimes) {
   if (!state.notifEnabled) return;
-
-  const totalSec = Math.max(0, Math.floor(diffMs / 1000));
-  const mins = Math.floor(totalSec / 60);
-  const secs = totalSec % 60;
-  const remMin = Math.ceil(totalSec / 60);
-
-  const clockShort = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-  const title = `${locName}  ${prayerLabel}:${prayerTimeStr}  ${clockShort}`;
-  const body = `${remMin} dk kaldı.`;
-  const signature = `${title}|${body}`;
-
-  if (signature === lastOngoingText) return;
-  lastOngoingText = signature;
-
   const LocalNotifications = getLocalNotificationsPlugin();
   if (!LocalNotifications) return;
 
+  const summaryLine = PRAYER_META
+    .map((p) => `${p.label}: ${formatTime(todayTimes[p.key])}`)
+    .join("  •  ");
+
+  const title = `${locName} • Sıradaki: ${nextLabel} (${nextTimeStr})`;
+  const body = summaryLine;
+  const signature = `${title}|${body}`;
+  const nowMs = Date.now();
+
+  if (signature === lastPanelSignature && nowMs - lastPanelUpdateMs < 60000) {
+    return;
+  }
+
+  lastPanelSignature = signature;
+  lastPanelUpdateMs = nowMs;
+
   try {
-    const profile = SOUND_PROFILES[state.selectedSound] || SOUND_PROFILES.ezan_saba;
     await LocalNotifications.schedule({
       notifications: [
         {
           id: 7777,
           title,
           body,
-          channelId: profile.channelId,
+          channelId: "vakit_panel_sabit_v1",
           ongoing: true,
           autoCancel: false,
           silent: true
@@ -514,28 +526,24 @@ async function triggerTestNotification() {
       perm = await LocalNotifications.requestPermissions();
     }
     await setupAndroidChannels(LocalNotifications);
-    const fireDate = new Date(Date.now() + 2000);
     await LocalNotifications.schedule({
       notifications: [
         {
           id: 9999,
-          title: "Ezan Vakti Pro - Test Bildirimi",
-          body: `${state.location.name} için bildirim testi başarılı.`,
+          title: "Ezan Vakti Pro - Tek Seferlik Test",
+          body: `${state.location.name} için bildirim testi gönderildi.`,
           channelId: profile.channelId,
-          schedule: { at: fireDate, allowWhileIdle: true }
+          schedule: { at: new Date(Date.now() + 1500), allowWhileIdle: true }
         }
       ]
     });
   } else if ("Notification" in window && Notification.permission === "granted") {
-    new Notification("Ezan Vakti Pro - Test Bildirimi", {
-      body: `${state.location.name} için bildirim testi başarılı.`
+    new Notification("Ezan Vakti Pro - Tek Seferlik Test", {
+      body: `${state.location.name} için bildirim testi gönderildi.`
     });
   }
 }
 
-// ==========================================================
-// Arayüz Başlatma & Olay Dinleyicileri
-// ==========================================================
 const citySelect = document.getElementById("citySelect");
 const soundSelect = document.getElementById("soundSelect");
 const masterNotifToggle = document.getElementById("masterNotifToggle");
@@ -545,7 +553,7 @@ const prayersGrid = document.getElementById("prayersGrid");
 function applyLocation(newLoc) {
   state.location = newLoc;
   localStorage.setItem("evp_location", JSON.stringify(state.location));
-  lastOngoingText = "";
+  lastPanelSignature = "";
   initCities();
   updateQiblaUI();
   tick();
@@ -766,11 +774,11 @@ function tick() {
     `;
   }).join("");
 
-  refreshPersistentPanelNotification(
+  updateTopPanelPrayerTimes(
     state.location.name,
     nextMeta.label,
     formatTime(nextTime),
-    nextTime - now
+    todayTimes
   );
 }
 
@@ -815,7 +823,6 @@ document.getElementById("compassPermBtn").addEventListener("click", async () => 
   alert("Pusula sensörü etkinleştirildi.");
 });
 
-// Zikirmatik
 function renderZikr() {
   document.getElementById("zikrCount").textContent = state.zikrCount;
   document.getElementById("zikrTargetText").textContent = state.zikrTarget === 0 ? "∞" : state.zikrTarget;
@@ -849,7 +856,6 @@ document.querySelectorAll(".target-btn").forEach((btn) => {
   });
 });
 
-// Başlat
 initCities();
 initNotificationControls();
 updateQiblaUI();
