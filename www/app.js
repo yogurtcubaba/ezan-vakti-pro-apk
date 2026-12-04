@@ -335,7 +335,6 @@ const state = {
 const previewer = new SoundPreviewer();
 let customAudioPlayer = null;
 let lastPanelSignature = "";
-let lastPanelUpdateMs = 0;
 
 function playSelectedSound(onEnd) {
   if (state.selectedSound === "custom_file" && state.customSoundData) {
@@ -379,8 +378,8 @@ async function setupAndroidChannels(LocalNotifications) {
   }
   await LocalNotifications.createChannel({
     id: "vakit_panel_sabit_v1",
-    name: "Günlük Namaz Vakitleri Paneli",
-    description: "Üst panelde günlük namaz vakitlerini gösterir",
+    name: "Namaz Vakti Durum Paneli",
+    description: "Üst panelde sıradaki vakti ve kalan süreyi gösterir",
     importance: 2,
     visibility: 1,
     vibration: false,
@@ -476,27 +475,22 @@ async function syncBackgroundAlarms() {
   }
 }
 
-// Üst panelde kaydırınca tüm vakitleri gösterir; dakikada en fazla 1 kez ve yalnızca metin değişince günceller
-async function updateTopPanelPrayerTimes(locName, nextLabel, nextTimeStr, todayTimes) {
+// Üst panelde sade format: "<Konum>  <Vakit>:<Saat>  <dk> dk. <sn> sn."
+async function updateTopPanelPrayerTimes(locName, nextLabel, nextTimeStr, diffMs) {
   if (!state.notifEnabled) return;
   const LocalNotifications = getLocalNotificationsPlugin();
   if (!LocalNotifications) return;
 
-  const summaryLine = PRAYER_META
-    .map((p) => `${p.label}: ${formatTime(todayTimes[p.key])}`)
-    .join("  •  ");
+  const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  const remainingText = `${mins} dk. ${secs} sn.`;
 
-  const title = `${locName} • Sıradaki: ${nextLabel} (${nextTimeStr})`;
-  const body = summaryLine;
-  const signature = `${title}|${body}`;
-  const nowMs = Date.now();
+  const title = `${locName}  ${nextLabel}:${nextTimeStr}  ${remainingText}`;
+  const body = `${remainingText} var.`;
 
-  if (signature === lastPanelSignature && nowMs - lastPanelUpdateMs < 60000) {
-    return;
-  }
-
-  lastPanelSignature = signature;
-  lastPanelUpdateMs = nowMs;
+  if (title === lastPanelSignature) return;
+  lastPanelSignature = title;
 
   try {
     await LocalNotifications.schedule({
@@ -778,7 +772,7 @@ function tick() {
     state.location.name,
     nextMeta.label,
     formatTime(nextTime),
-    todayTimes
+    nextTime - now
   );
 }
 
