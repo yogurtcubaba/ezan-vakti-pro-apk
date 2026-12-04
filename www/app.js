@@ -334,7 +334,18 @@ const state = {
 
 const previewer = new SoundPreviewer();
 let customAudioPlayer = null;
-let lastPanelSignature = "";
+let lastPanelMinuteSignature = "";
+
+function formatReadableRemaining(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  if (hours > 0) {
+    return `${hours} saat ${mins} dk. ${secs} sn.`;
+  }
+  return `${mins} dk. ${secs} sn.`;
+}
 
 function playSelectedSound(onEnd) {
   if (state.selectedSound === "custom_file" && state.customSoundData) {
@@ -387,14 +398,13 @@ async function setupAndroidChannels(LocalNotifications) {
   }).catch(() => {});
 }
 
-// Vakit girdiğinde her vakit için 1 kez bildirim kurar
 async function syncBackgroundAlarms() {
   const badgeEl = document.getElementById("notifStatusBadge");
   const LocalNotifications = getLocalNotificationsPlugin();
 
   if (!state.notifEnabled) {
     badgeEl.textContent = "Arka Plan Bildirimi: Kapalı";
-    lastPanelSignature = "";
+    lastPanelMinuteSignature = "";
     if (LocalNotifications) {
       const pending = await LocalNotifications.getPending().catch(() => ({ notifications: [] }));
       if (pending.notifications && pending.notifications.length > 0) {
@@ -461,7 +471,7 @@ async function syncBackgroundAlarms() {
         await LocalNotifications.schedule({ notifications });
       }
       badgeEl.textContent = `Aktif • ${notifications.length} Tek Seferlik Vakit Bildirimi Kurulu`;
-      lastPanelSignature = "";
+      lastPanelMinuteSignature = "";
       tick();
     } catch (err) {
       badgeEl.textContent = "Android Alarm Hatası";
@@ -475,22 +485,23 @@ async function syncBackgroundAlarms() {
   }
 }
 
-// Üst panelde sade format: "<Konum>  <Vakit>:<Saat>  <dk> dk. <sn> sn."
+// Yanıp sönmeyi önlemek için bildirim panelini yalnızca dakika değiştiğinde günceller
 async function updateTopPanelPrayerTimes(locName, nextLabel, nextTimeStr, diffMs) {
   if (!state.notifEnabled) return;
   const LocalNotifications = getLocalNotificationsPlugin();
   if (!LocalNotifications) return;
 
   const totalSec = Math.max(0, Math.floor(diffMs / 1000));
-  const mins = Math.floor(totalSec / 60);
-  const secs = totalSec % 60;
-  const remainingText = `${mins} dk. ${secs} sn.`;
+  const hours = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const minuteKey = `${locName}|${nextLabel}|${nextTimeStr}|${hours}|${mins}`;
 
-  const title = `${locName}  ${nextLabel}:${nextTimeStr}  ${remainingText}`;
-  const body = `${remainingText} var.`;
+  if (minuteKey === lastPanelMinuteSignature) return;
+  lastPanelMinuteSignature = minuteKey;
 
-  if (title === lastPanelSignature) return;
-  lastPanelSignature = title;
+  const readable = formatReadableRemaining(diffMs);
+  const title = `${locName}  ${nextLabel}:${nextTimeStr}  ${readable}`;
+  const body = `${readable} var.`;
 
   try {
     await LocalNotifications.schedule({
@@ -547,7 +558,7 @@ const prayersGrid = document.getElementById("prayersGrid");
 function applyLocation(newLoc) {
   state.location = newLoc;
   localStorage.setItem("evp_location", JSON.stringify(state.location));
-  lastPanelSignature = "";
+  lastPanelMinuteSignature = "";
   initCities();
   updateQiblaUI();
   tick();
@@ -677,14 +688,6 @@ function formatTime(date) {
   return date.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
 }
 
-function formatDuration(ms) {
-  const totalSec = Math.max(0, Math.floor(ms / 1000));
-  const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
-  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
-  const s = String(totalSec % 60).padStart(2, "0");
-  return `${h}:${m}:${s}`;
-}
-
 function updateDates(now) {
   document.getElementById("gregorianDate").textContent = now.toLocaleDateString("tr-TR", {
     weekday: "long",
@@ -751,7 +754,7 @@ function tick() {
 
   const nextMeta = PRAYER_META.find((p) => p.key === nextKey);
   document.getElementById("nextPrayerName").textContent = nextMeta.label;
-  document.getElementById("countdownTimer").textContent = formatDuration(nextTime - now);
+  document.getElementById("countdownTimer").textContent = formatReadableRemaining(nextTime - now);
 
   const totalSpan = Math.max(1, nextTime - prevTime);
   const elapsed = Math.max(0, now - prevTime);
