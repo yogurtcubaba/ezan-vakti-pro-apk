@@ -1,3 +1,7 @@
+// ==========================================================
+// Ezan Vakti Pro - Android Arka Plan Bildirimli Tam Sürüm
+// ==========================================================
+
 const CITIES = [
   { name: "Silifke, Mersin", lat: 36.3778, lng: 33.9344, tz: 3 },
   { name: "Mersin (Merkez)", lat: 36.8121, lng: 34.6415, tz: 3 },
@@ -326,13 +330,37 @@ const state = {
   zikrTarget: Number(localStorage.getItem("evp_target")) || 33,
   notifEnabled: localStorage.getItem("evp_notif_enabled") !== "false",
   selectedSound: localStorage.getItem("evp_sound") || "ezan_saba",
-  enabledPrayers: JSON.parse(localStorage.getItem("evp_enabled_prayers")) || defaultEnabledPrayers
+  enabledPrayers: JSON.parse(localStorage.getItem("evp_enabled_prayers")) || defaultEnabledPrayers,
+  customSoundData: localStorage.getItem("evp_custom_sound_data") || null,
+  customSoundName: localStorage.getItem("evp_custom_sound_name") || null
 };
 
 const previewer = new SoundPreviewer();
+let customAudioPlayer = null;
+
+function playSelectedSound(onEnd) {
+  if (state.selectedSound === "custom_file" && state.customSoundData) {
+    if (customAudioPlayer) {
+      customAudioPlayer.pause();
+      customAudioPlayer = null;
+      if (onEnd) onEnd();
+      return;
+    }
+    customAudioPlayer = new Audio(state.customSoundData);
+    customAudioPlayer.onended = () => {
+      customAudioPlayer = null;
+      if (onEnd) onEnd();
+    };
+    customAudioPlayer.play().catch(() => {
+      if (onEnd) onEnd();
+    });
+    return;
+  }
+  previewer.play(state.selectedSound, onEnd);
+}
 
 // ==========================================================
-// Android Yerel Bildirim & Arka Plan Alarm Zamanlayıcısı
+// Android Yerel Bildirim & Sürekli Panel Bildirimi
 // ==========================================================
 function getLocalNotificationsPlugin() {
   return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications
@@ -362,10 +390,7 @@ async function syncBackgroundAlarms() {
   if (!state.notifEnabled) {
     badgeEl.textContent = "Arka Plan Bildirimi: Kapalı";
     if (LocalNotifications) {
-      const pending = await LocalNotifications.getPending().catch(() => ({ notifications: [] }));
-      if (pending.notifications && pending.notifications.length > 0) {
-        await LocalNotifications.cancel({ notifications: pending.notifications }).catch(() => {});
-      }
+      await LocalNotifications.cancel({ notifications: [{ id: 7777 }] }).catch(() => {});
     }
     return;
   }
@@ -384,8 +409,9 @@ async function syncBackgroundAlarms() {
       await setupAndroidChannels(LocalNotifications);
 
       const pending = await LocalNotifications.getPending();
-      if (pending.notifications && pending.notifications.length > 0) {
-        await LocalNotifications.cancel({ notifications: pending.notifications });
+      const prayerPending = (pending.notifications || []).filter((n) => n.id !== 7777);
+      if (prayerPending.length > 0) {
+        await LocalNotifications.cancel({ notifications: prayerPending });
       }
 
       const profile = SOUND_PROFILES[state.selectedSound] || SOUND_PROFILES.ezan_saba;
@@ -438,7 +464,47 @@ async function syncBackgroundAlarms() {
   }
 }
 
+let lastOngoingText = "";
+
+async function refreshPersistentPanelNotification(locName, prayerLabel, prayerTimeStr, diffMs) {
+  if (!state.notifEnabled) return;
+
+  const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  const remMin = Math.ceil(totalSec / 60);
+
+  const clockShort = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  const title = `${locName}  ${prayerLabel}:${prayerTimeStr}  ${clockShort}`;
+  const body = `${remMin} dk kaldı.`;
+  const signature = `${title}|${body}`;
+
+  if (signature === lastOngoingText) return;
+  lastOngoingText = signature;
+
+  const LocalNotifications = getLocalNotificationsPlugin();
+  if (!LocalNotifications) return;
+
+  try {
+    const profile = SOUND_PROFILES[state.selectedSound] || SOUND_PROFILES.ezan_saba;
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: 7777,
+          title,
+          body,
+          channelId: profile.channelId,
+          ongoing: true,
+          autoCancel: false,
+          silent: true
+        }
+      ]
+    });
+  } catch (_) {}
+}
+
 async function triggerTestNotification() {
+  playSelectedSound();
   const LocalNotifications = getLocalNotificationsPlugin();
   const profile = SOUND_PROFILES[state.selectedSound] || SOUND_PROFILES.ezan_saba;
 
@@ -448,28 +514,22 @@ async function triggerTestNotification() {
       perm = await LocalNotifications.requestPermissions();
     }
     await setupAndroidChannels(LocalNotifications);
-    const fireDate = new Date(Date.now() + 5000);
+    const fireDate = new Date(Date.now() + 2000);
     await LocalNotifications.schedule({
       notifications: [
         {
           id: 9999,
           title: "Ezan Vakti Pro - Test Bildirimi",
-          body: "Ekran kapalıyken bile ezan bildirimleri bu sesle çalacaktır.",
+          body: `${state.location.name} için bildirim testi başarılı.`,
           channelId: profile.channelId,
           schedule: { at: fireDate, allowWhileIdle: true }
         }
       ]
     });
-    alert("5 saniye içinde bildirim gelecek. Şimdi telefon ekranını kilitleyerek test edebilirsiniz!");
-  } else {
-    previewer.play(state.selectedSound);
-    if ("Notification" in window && Notification.permission === "granted") {
-      new Notification("Ezan Vakti Pro - Test Bildirimi", {
-        body: `${state.location.name} için bildirim testi başarılı.`
-      });
-    } else {
-      alert("Ses önizlemesi çalındı. Ekran kapalıyken tam bildirim için APK paketini telefonunuza kurun.");
-    }
+  } else if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("Ezan Vakti Pro - Test Bildirimi", {
+      body: `${state.location.name} için bildirim testi başarılı.`
+    });
   }
 }
 
@@ -485,6 +545,7 @@ const prayersGrid = document.getElementById("prayersGrid");
 function applyLocation(newLoc) {
   state.location = newLoc;
   localStorage.setItem("evp_location", JSON.stringify(state.location));
+  lastOngoingText = "";
   initCities();
   updateQiblaUI();
   tick();
@@ -517,6 +578,54 @@ function initCities() {
   };
 }
 
+function initCustomSoundPicker() {
+  const fileInput = document.getElementById("customSoundFile");
+  const nameLabel = document.getElementById("customSoundName");
+  if (!fileInput || !nameLabel) return;
+
+  if (state.customSoundData && !Array.from(soundSelect.options).some((o) => o.value === "custom_file")) {
+    const opt = document.createElement("option");
+    opt.value = "custom_file";
+    opt.textContent = `6. Özel Dosya: ${state.customSoundName || "Seçilen Ses"}`;
+    soundSelect.appendChild(opt);
+  }
+
+  soundSelect.value = state.selectedSound;
+  if (state.customSoundName) {
+    nameLabel.textContent = `Seçili dosya: ${state.customSoundName}`;
+  }
+
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      alert("Lütfen 4 MB'tan küçük bir ses dosyası seçin.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.customSoundData = reader.result;
+      state.customSoundName = file.name;
+      state.selectedSound = "custom_file";
+      localStorage.setItem("evp_custom_sound_data", state.customSoundData);
+      localStorage.setItem("evp_custom_sound_name", state.customSoundName);
+      localStorage.setItem("evp_sound", "custom_file");
+
+      let opt = Array.from(soundSelect.options).find((o) => o.value === "custom_file");
+      if (!opt) {
+        opt = document.createElement("option");
+        opt.value = "custom_file";
+        soundSelect.appendChild(opt);
+      }
+      opt.textContent = `6. Özel Dosya: ${file.name}`;
+      soundSelect.value = "custom_file";
+      nameLabel.textContent = `Seçili dosya: ${file.name}`;
+      syncBackgroundAlarms();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function initNotificationControls() {
   masterNotifToggle.checked = state.notifEnabled;
   masterNotifToggle.addEventListener("change", () => {
@@ -525,7 +634,8 @@ function initNotificationControls() {
     syncBackgroundAlarms();
   });
 
-  soundSelect.value = state.selectedSound;
+  initCustomSoundPicker();
+
   soundSelect.addEventListener("change", () => {
     state.selectedSound = soundSelect.value;
     localStorage.setItem("evp_sound", state.selectedSound);
@@ -534,8 +644,8 @@ function initNotificationControls() {
 
   const previewBtnText = document.getElementById("previewBtnText");
   document.getElementById("previewSoundBtn").addEventListener("click", () => {
-    previewBtnText.textContent = previewer.isPlaying ? "Sesi Dinle" : "Durdur";
-    previewer.play(state.selectedSound, () => {
+    previewBtnText.textContent = (previewer.isPlaying || customAudioPlayer) ? "Sesi Dinle" : "Durdur";
+    playSelectedSound(() => {
       previewBtnText.textContent = "Sesi Dinle";
     });
   });
@@ -655,6 +765,13 @@ function tick() {
       </div>
     `;
   }).join("");
+
+  refreshPersistentPanelNotification(
+    state.location.name,
+    nextMeta.label,
+    formatTime(nextTime),
+    nextTime - now
+  );
 }
 
 document.getElementById("gpsBtn").addEventListener("click", () => {
