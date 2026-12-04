@@ -88,7 +88,7 @@
       <div class="tool-header">
         <div>
           <h3>Arka Plan Bildirim &amp; Ezan Sesi Ayarları</h3>
-          <p class="panel-desc">Ekran ve uygulama kapalıyken bildirim almak için tercihlerinizi seçin.</p>
+          <p class="panel-desc">Bildirim panelinde kalan süreyi görün ve vakit girdiğinde bildirim alın.</p>
         </div>
         <label class="toggle-switch dark-switch">
           <input type="checkbox" id="masterNotifToggle" />
@@ -114,6 +114,14 @@
         <button id="testNotifBtn" class="icon-btn primary-btn">
           <span>Bildirimi Test Et</span>
         </button>
+      </div>
+
+      <div class="sound-selector-row" style="margin-top: 12px;">
+        <div class="select-group flex-1">
+          <label for="customSoundFile">Telefondan Özel Bildirim Sesi Yükle (MP3 / WAV / OGG)</label>
+          <input type="file" id="customSoundFile" accept="audio/*" />
+          <small id="customSoundName" class="panel-desc">Özel ses seçilmedi</small>
+        </div>
       </div>
 
       <div class="prayer-toggles" id="prayerToggles">
