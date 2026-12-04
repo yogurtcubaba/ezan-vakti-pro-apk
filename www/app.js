@@ -1,25 +1,106 @@
-// ==========================================================
-// Ezan Vakti Pro v2 - Canlı Bildirim Çubuğu, Özel Sesler & Kitaplık
-// ==========================================================
-
 const CITIES = [
   { name: "Silifke, Mersin", lat: 36.3778, lng: 33.9344, tz: 3 },
   { name: "Mersin (Merkez)", lat: 36.8121, lng: 34.6415, tz: 3 },
-  { name: "İstanbul", lat: 41.0082, lng: 28.9784, tz: 3 },
-  { name: "Ankara", lat: 39.9334, lng: 32.8597, tz: 3 },
-  { name: "İzmir", lat: 38.4237, lng: 27.1428, tz: 3 },
-  { name: "Bursa", lat: 40.1885, lng: 29.0610, tz: 3 },
+  { name: "Tarsus, Mersin", lat: 36.9164, lng: 34.8950, tz: 3 },
+  { name: "Erdemli, Mersin", lat: 36.6050, lng: 34.3072, tz: 3 },
+  { name: "Anamur, Mersin", lat: 36.0756, lng: 32.8369, tz: 3 },
+  { name: "Mut, Mersin", lat: 36.6458, lng: 33.4383, tz: 3 },
+  { name: "Gülnar, Mersin", lat: 36.3414, lng: 33.4008, tz: 3 },
+  { name: "Bozyazı, Mersin", lat: 36.1011, lng: 32.9669, tz: 3 },
+  { name: "Aydıncık, Mersin", lat: 36.1439, lng: 33.3264, tz: 3 },
+  { name: "Çamlıyayla, Mersin", lat: 37.1678, lng: 34.6025, tz: 3 },
   { name: "Antalya", lat: 36.8969, lng: 30.7133, tz: 3 },
+  { name: "Alanya, Antalya", lat: 36.5444, lng: 31.9954, tz: 3 },
+  { name: "Tosmur / Alanya, Antalya", lat: 36.5560, lng: 32.0440, tz: 3 },
+  { name: "Manavgat, Antalya", lat: 36.7867, lng: 31.4431, tz: 3 },
+  { name: "Serik, Antalya", lat: 36.9164, lng: 31.1014, tz: 3 },
+  { name: "Gazipaşa, Antalya", lat: 36.2697, lng: 32.3167, tz: 3 },
+  { name: "Kemer, Antalya", lat: 36.6028, lng: 30.5597, tz: 3 },
+  { name: "Kumluca, Antalya", lat: 36.3703, lng: 30.2869, tz: 3 },
+  { name: "Finike, Antalya", lat: 36.2989, lng: 30.1489, tz: 3 },
+  { name: "Kaş, Antalya", lat: 36.2019, lng: 29.6378, tz: 3 },
+  { name: "Demre, Antalya", lat: 36.2447, lng: 29.9850, tz: 3 },
+  { name: "Elmalı, Antalya", lat: 36.7356, lng: 29.9183, tz: 3 },
+  { name: "Korkuteli, Antalya", lat: 37.0644, lng: 30.1956, tz: 3 },
   { name: "Adana", lat: 37.0000, lng: 35.3213, tz: 3 },
-  { name: "Konya", lat: 37.8746, lng: 32.4932, tz: 3 },
-  { name: "Gaziantep", lat: 37.0662, lng: 37.3833, tz: 3 },
-  { name: "Şanlıurfa", lat: 37.1591, lng: 38.7969, tz: 3 },
-  { name: "Kayseri", lat: 38.7205, lng: 35.4826, tz: 3 },
-  { name: "Trabzon", lat: 41.0027, lng: 39.7168, tz: 3 },
-  { name: "Samsun", lat: 41.2867, lng: 36.3300, tz: 3 },
+  { name: "Adıyaman", lat: 37.7648, lng: 38.2786, tz: 3 },
+  { name: "Afyonkarahisar", lat: 38.7507, lng: 30.5567, tz: 3 },
+  { name: "Ağrı", lat: 39.7191, lng: 43.0503, tz: 3 },
+  { name: "Aksaray", lat: 38.3687, lng: 34.0370, tz: 3 },
+  { name: "Amasya", lat: 40.6499, lng: 35.8353, tz: 3 },
+  { name: "Ankara", lat: 39.9334, lng: 32.8597, tz: 3 },
+  { name: "Ardahan", lat: 41.1105, lng: 42.7022, tz: 3 },
+  { name: "Artvin", lat: 41.1828, lng: 41.8183, tz: 3 },
+  { name: "Aydın", lat: 37.8444, lng: 27.8458, tz: 3 },
+  { name: "Balıkesir", lat: 39.6484, lng: 27.8826, tz: 3 },
+  { name: "Bartın", lat: 41.6344, lng: 32.3375, tz: 3 },
+  { name: "Batman", lat: 37.8812, lng: 41.1351, tz: 3 },
+  { name: "Bayburt", lat: 40.2552, lng: 40.2249, tz: 3 },
+  { name: "Bilecik", lat: 40.1426, lng: 29.9793, tz: 3 },
+  { name: "Bingöl", lat: 38.8855, lng: 40.4966, tz: 3 },
+  { name: "Bitlis", lat: 38.4006, lng: 42.1095, tz: 3 },
+  { name: "Bolu", lat: 40.7360, lng: 31.6061, tz: 3 },
+  { name: "Burdur", lat: 37.7203, lng: 30.2908, tz: 3 },
+  { name: "Bursa", lat: 40.1885, lng: 29.0610, tz: 3 },
+  { name: "Çanakkale", lat: 40.1553, lng: 26.4142, tz: 3 },
+  { name: "Çankırı", lat: 40.6013, lng: 33.6134, tz: 3 },
+  { name: "Çorum", lat: 40.5506, lng: 34.9556, tz: 3 },
+  { name: "Denizli", lat: 37.7765, lng: 29.0864, tz: 3 },
   { name: "Diyarbakır", lat: 37.9144, lng: 40.2306, tz: 3 },
+  { name: "Düzce", lat: 40.8438, lng: 31.1565, tz: 3 },
+  { name: "Edirne", lat: 41.6771, lng: 26.5557, tz: 3 },
+  { name: "Elazığ", lat: 38.6810, lng: 39.2264, tz: 3 },
+  { name: "Erzincan", lat: 39.7500, lng: 39.5000, tz: 3 },
   { name: "Erzurum", lat: 39.9055, lng: 41.2658, tz: 3 },
   { name: "Eskişehir", lat: 39.7767, lng: 30.5206, tz: 3 },
+  { name: "Gaziantep", lat: 37.0662, lng: 37.3833, tz: 3 },
+  { name: "Giresun", lat: 40.9128, lng: 38.3895, tz: 3 },
+  { name: "Gümüşhane", lat: 40.4603, lng: 39.4814, tz: 3 },
+  { name: "Hakkari", lat: 37.5833, lng: 43.7333, tz: 3 },
+  { name: "Hatay", lat: 36.2023, lng: 36.1613, tz: 3 },
+  { name: "Iğdır", lat: 39.9167, lng: 44.0333, tz: 3 },
+  { name: "Isparta", lat: 37.7648, lng: 30.5566, tz: 3 },
+  { name: "İstanbul", lat: 41.0082, lng: 28.9784, tz: 3 },
+  { name: "İzmir", lat: 38.4237, lng: 27.1428, tz: 3 },
+  { name: "Kahramanmaraş", lat: 37.5753, lng: 36.9228, tz: 3 },
+  { name: "Karabük", lat: 41.2061, lng: 32.6204, tz: 3 },
+  { name: "Karaman", lat: 37.1759, lng: 33.2287, tz: 3 },
+  { name: "Kars", lat: 40.6013, lng: 43.0975, tz: 3 },
+  { name: "Kastamonu", lat: 41.3887, lng: 33.7827, tz: 3 },
+  { name: "Kayseri", lat: 38.7205, lng: 35.4826, tz: 3 },
+  { name: "Kırıkkale", lat: 39.8468, lng: 33.5153, tz: 3 },
+  { name: "Kırklareli", lat: 41.7333, lng: 27.2167, tz: 3 },
+  { name: "Kırşehir", lat: 39.1425, lng: 34.1709, tz: 3 },
+  { name: "Kilis", lat: 36.7184, lng: 37.1212, tz: 3 },
+  { name: "Kocaeli", lat: 40.7654, lng: 29.9408, tz: 3 },
+  { name: "Konya", lat: 37.8746, lng: 32.4932, tz: 3 },
+  { name: "Kütahya", lat: 39.4167, lng: 29.9833, tz: 3 },
+  { name: "Malatya", lat: 38.3552, lng: 38.3095, tz: 3 },
+  { name: "Manisa", lat: 38.6191, lng: 27.4289, tz: 3 },
+  { name: "Mardin", lat: 37.3122, lng: 40.7350, tz: 3 },
+  { name: "Muğla", lat: 37.2153, lng: 28.3636, tz: 3 },
+  { name: "Muş", lat: 38.7432, lng: 41.5064, tz: 3 },
+  { name: "Nevşehir", lat: 38.6939, lng: 34.6857, tz: 3 },
+  { name: "Niğde", lat: 37.9667, lng: 34.6833, tz: 3 },
+  { name: "Ordu", lat: 40.9839, lng: 37.8764, tz: 3 },
+  { name: "Osmaniye", lat: 37.0742, lng: 36.2475, tz: 3 },
+  { name: "Rize", lat: 41.0201, lng: 40.5234, tz: 3 },
+  { name: "Sakarya", lat: 40.7569, lng: 30.3781, tz: 3 },
+  { name: "Samsun", lat: 41.2867, lng: 36.3300, tz: 3 },
+  { name: "Siirt", lat: 37.9333, lng: 41.9500, tz: 3 },
+  { name: "Sinop", lat: 42.0231, lng: 35.1531, tz: 3 },
+  { name: "Sivas", lat: 39.7477, lng: 37.0179, tz: 3 },
+  { name: "Şanlıurfa", lat: 37.1591, lng: 38.7969, tz: 3 },
+  { name: "Şırnak", lat: 37.4187, lng: 42.4918, tz: 3 },
+  { name: "Tekirdağ", lat: 40.9781, lng: 27.5117, tz: 3 },
+  { name: "Tokat", lat: 40.3167, lng: 36.5500, tz: 3 },
+  { name: "Trabzon", lat: 41.0027, lng: 39.7168, tz: 3 },
+  { name: "Tunceli", lat: 39.1079, lng: 39.5401, tz: 3 },
+  { name: "Uşak", lat: 38.6823, lng: 29.4082, tz: 3 },
+  { name: "Van", lat: 38.4891, lng: 43.4089, tz: 3 },
+  { name: "Yalova", lat: 40.6500, lng: 29.2667, tz: 3 },
+  { name: "Yozgat", lat: 39.8181, lng: 34.8147, tz: 3 },
+  { name: "Zonguldak", lat: 41.4564, lng: 31.7987, tz: 3 },
   { name: "Mekke", lat: 21.4225, lng: 39.8262, tz: 3 },
   { name: "Medine", lat: 24.4672, lng: 39.6024, tz: 3 }
 ];
@@ -33,11 +114,9 @@ const PRAYER_META = [
   { key: "isha", label: "Yatsı" }
 ];
 
-const BUILTIN_SOUNDS = {
+const SOUND_PROFILES = {
   ezan_saba: {
-    id: "ezan_saba",
-    label: "1. Saba Makamı Ezan Çağrısı (Klasik)",
-    channelId: "ezan_kanal_saba_v2",
+    channelId: "ezan_kanal_saba_v1",
     channelName: "Ezan - Saba Makamı",
     rawSound: "ezan_saba",
     notes: [
@@ -49,9 +128,7 @@ const BUILTIN_SOUNDS = {
     ]
   },
   ezan_hicaz: {
-    id: "ezan_hicaz",
-    label: "2. Hicaz Makamı Ezan Çağrısı",
-    channelId: "ezan_kanal_hicaz_v2",
+    channelId: "ezan_kanal_hicaz_v1",
     channelName: "Ezan - Hicaz Makamı",
     rawSound: "ezan_hicaz",
     notes: [
@@ -63,9 +140,7 @@ const BUILTIN_SOUNDS = {
     ]
   },
   huzur_ney: {
-    id: "huzur_ney",
-    label: "3. Yumuşak Ney / Huzur Melodisi",
-    channelId: "ezan_kanal_ney_v2",
+    channelId: "ezan_kanal_ney_v1",
     channelName: "Ezan - Ney Melodisi",
     rawSound: "huzur_ney",
     notes: [
@@ -76,9 +151,7 @@ const BUILTIN_SOUNDS = {
     ]
   },
   kisa_uyari: {
-    id: "kisa_uyari",
-    label: "4. Kısa Akustik Bildirim Sesi",
-    channelId: "ezan_kanal_kisa_v2",
+    channelId: "ezan_kanal_kisa_v1",
     channelName: "Ezan - Kısa Uyarı",
     rawSound: "kisa_uyari",
     notes: [
@@ -88,64 +161,14 @@ const BUILTIN_SOUNDS = {
     ]
   },
   sessiz: {
-    id: "sessiz",
-    label: "5. Sadece Titreşim / Sessiz Bildirim",
-    channelId: "ezan_kanal_sessiz_v2",
+    channelId: "ezan_kanal_sessiz_v1",
     channelName: "Ezan - Sadece Titreşim",
     rawSound: undefined,
     notes: []
   }
 };
 
-// ==========================================================
-// IndexedDB Özel Ses Dosyası Deposu
-// ==========================================================
-const SoundDB = {
-  dbName: "EzanVaktiSoundsDB",
-  storeName: "customSounds",
-  open() {
-    return new Promise((resolve, reject) => {
-      const req = indexedDB.open(this.dbName, 1);
-      req.onupgradeneeded = () => {
-        if (!req.result.objectStoreNames.contains(this.storeName)) {
-          req.result.createObjectStore(this.storeName, { keyPath: "id" });
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-  },
-  async getAll() {
-    const db = await this.open();
-    return new Promise((resolve) => {
-      const tx = db.transaction(this.storeName, "readonly");
-      const req = tx.objectStore(this.storeName).getAll();
-      req.onsuccess = () => resolve(req.result || []);
-      req.onerror = () => resolve([]);
-    });
-  },
-  async put(item) {
-    const db = await this.open();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(this.storeName, "readwrite");
-      tx.objectStore(this.storeName).put(item);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-  },
-  async delete(id) {
-    const db = await this.open();
-    return new Promise((resolve) => {
-      const tx = db.transaction(this.storeName, "readwrite");
-      tx.objectStore(this.storeName).delete(id);
-      tx.oncomplete = () => resolve();
-    });
-  }
-};
-
-// ==========================================================
 // Astronomik Hesaplama
-// ==========================================================
 const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;
 const fixAngle = (a) => a - 360 * Math.floor(a / 360);
@@ -229,42 +252,21 @@ function calculateQibla(lat, lng) {
   return { bearing: Math.round(bearing * 10) / 10, distance: Math.round(distance) };
 }
 
-// ==========================================================
-// Ses Çalar (Yerleşik Sentez + Yüklenen Özel Sesler)
-// ==========================================================
-class AudioPlayerManager {
+// Ses Önizleme Sentezleyici
+class SoundPreviewer {
   constructor() {
     this.ctx = null;
-    this.audioEl = null;
     this.isPlaying = false;
     this.timer = null;
   }
 
-  async play(soundId, customSounds, onEnd) {
+  play(soundKey, onEnd) {
     if (this.isPlaying) {
       this.stop();
       if (onEnd) onEnd();
       return;
     }
-
-    // Özel yüklenmiş ses dosyası mı?
-    if (soundId.startsWith("custom_")) {
-      const found = customSounds.find((s) => s.id === soundId);
-      if (!found) return;
-      this.isPlaying = true;
-      this.audioEl = new Audio(found.dataUrl);
-      this.audioEl.onended = () => {
-        this.stop();
-        if (onEnd) onEnd();
-      };
-      this.audioEl.play().catch(() => {
-        this.stop();
-        if (onEnd) onEnd();
-      });
-      return;
-    }
-
-    const profile = BUILTIN_SOUNDS[soundId];
+    const profile = SOUND_PROFILES[soundKey];
     if (!profile || profile.notes.length === 0) {
       if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
       if (onEnd) onEnd();
@@ -300,10 +302,6 @@ class AudioPlayerManager {
 
   stop() {
     if (this.timer) clearTimeout(this.timer);
-    if (this.audioEl) {
-      this.audioEl.pause();
-      this.audioEl = null;
-    }
     if (this.ctx) {
       this.ctx.close().catch(() => {});
       this.ctx = null;
@@ -327,19 +325,14 @@ const state = {
   zikrCount: Number(localStorage.getItem("evp_zikr")) || 0,
   zikrTarget: Number(localStorage.getItem("evp_target")) || 33,
   notifEnabled: localStorage.getItem("evp_notif_enabled") !== "false",
-  ongoingBar: localStorage.getItem("evp_ongoing_bar") !== "false",
   selectedSound: localStorage.getItem("evp_sound") || "ezan_saba",
-  enabledPrayers: JSON.parse(localStorage.getItem("evp_enabled_prayers")) || defaultEnabledPrayers,
-  customSounds: [],
-  activeSurahId: "yasin",
-  arabicFontSize: Number(localStorage.getItem("evp_arabic_size")) || 1.65,
-  lastOngoingMinute: -1
+  enabledPrayers: JSON.parse(localStorage.getItem("evp_enabled_prayers")) || defaultEnabledPrayers
 };
 
-const player = new AudioPlayerManager();
+const previewer = new SoundPreviewer();
 
 // ==========================================================
-// Android Sürekli Bildirim Paneli & Arka Plan Alarmları
+// Android Yerel Bildirim & Arka Plan Alarm Zamanlayıcısı
 // ==========================================================
 function getLocalNotificationsPlugin() {
   return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications
@@ -347,104 +340,18 @@ function getLocalNotificationsPlugin() {
     : null;
 }
 
-function getFilesystemPlugin() {
-  return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem
-    ? window.Capacitor.Plugins.Filesystem
-    : null;
-}
-
-async function resolveActiveChannel(LocalNotifications) {
-  // 1. Yerleşik ses profili ise
-  if (BUILTIN_SOUNDS[state.selectedSound]) {
-    const p = BUILTIN_SOUNDS[state.selectedSound];
+async function setupAndroidChannels(LocalNotifications) {
+  for (const key of Object.keys(SOUND_PROFILES)) {
+    const p = SOUND_PROFILES[key];
     await LocalNotifications.createChannel({
       id: p.channelId,
       name: p.channelName,
-      description: "Namaz vakti arka plan alarm kanalı",
+      description: "Namaz vakti arka plan bildirim kanalı",
       importance: 5,
       visibility: 1,
       vibration: true,
       sound: p.rawSound
     }).catch(() => {});
-    return p.channelId;
-  }
-
-  // 2. Özel yüklenen ses dosyası ise: Dosyayı Android Filesystem'a yaz ve kanala bağla
-  const custom = state.customSounds.find((s) => s.id === state.selectedSound);
-  const Filesystem = getFilesystemPlugin();
-  if (custom && Filesystem) {
-    try {
-      const base64Data = custom.dataUrl.split(",")[1];
-      const ext = (custom.name.split(".").pop() || "mp3").toLowerCase();
-      const fileName = `${custom.id}.${ext}`;
-      const saved = await Filesystem.writeFile({
-        path: fileName,
-        data: base64Data,
-        directory: "DATA"
-      });
-      const channelId = `custom_channel_${custom.id}`;
-      await LocalNotifications.createChannel({
-        id: channelId,
-        name: `Özel Ezan: ${custom.name}`,
-        description: "Kullanıcı tarafından yüklenen özel ezan sesi",
-        importance: 5,
-        visibility: 1,
-        vibration: true,
-        sound: saved.uri
-      });
-      return channelId;
-    } catch (e) {
-      console.error("Özel ses kanalı oluşturulamadı:", e);
-    }
-  }
-
-  // Yedek kanal
-  const fallback = BUILTIN_SOUNDS.ezan_saba;
-  await LocalNotifications.createChannel({
-    id: fallback.channelId,
-    name: fallback.channelName,
-    importance: 5,
-    visibility: 1,
-    vibration: true,
-    sound: fallback.rawSound
-  }).catch(() => {});
-  return fallback.channelId;
-}
-
-// Sürekli Bildirim Çubuğunu (Ongoing Notification ID: 500) Güncelle
-async function updateOngoingNotificationBar(todayTimes, nextLabel, minsLeft, allTimesSummary) {
-  const LocalNotifications = getLocalNotificationsPlugin();
-  if (!LocalNotifications) return;
-
-  if (!state.ongoingBar) {
-    await LocalNotifications.cancel({ notifications: [{ id: 500 }] }).catch(() => {});
-    return;
-  }
-
-  try {
-    await LocalNotifications.createChannel({
-      id: "ezan_sabit_cubuk_v2",
-      name: "Sürekli Vakit Bilgi Çubuğu",
-      description: "Bildirim panelinde sürekli vakitleri ve kalan dakikayı gösterir",
-      importance: 2, // LOW: Sessiz ve titreşimsiz sabit bilgi bildirimi
-      visibility: 1,
-      vibration: false
-    }).catch(() => {});
-
-    await LocalNotifications.schedule({
-      notifications: [
-        {
-          id: 500,
-          title: `${nextLabel} vaktine ${minsLeft} dk kaldı • ${state.location.name}`,
-          body: allTimesSummary,
-          channelId: "ezan_sabit_cubuk_v2",
-          ongoing: true,    // Bildirim panelinde kaydırılarak kapanmaz, sabit kalır
-          autoCancel: false
-        }
-      ]
-    });
-  } catch (e) {
-    console.error("Sabit bildirim güncellenemedi:", e);
   }
 }
 
@@ -453,12 +360,11 @@ async function syncBackgroundAlarms() {
   const LocalNotifications = getLocalNotificationsPlugin();
 
   if (!state.notifEnabled) {
-    badgeEl.textContent = "Vakit Alarmları: Kapalı";
+    badgeEl.textContent = "Arka Plan Bildirimi: Kapalı";
     if (LocalNotifications) {
       const pending = await LocalNotifications.getPending().catch(() => ({ notifications: [] }));
-      const alarmNotifs = (pending.notifications || []).filter((n) => n.id !== 500);
-      if (alarmNotifs.length > 0) {
-        await LocalNotifications.cancel({ notifications: alarmNotifs }).catch(() => {});
+      if (pending.notifications && pending.notifications.length > 0) {
+        await LocalNotifications.cancel({ notifications: pending.notifications }).catch(() => {});
       }
     }
     return;
@@ -475,14 +381,14 @@ async function syncBackgroundAlarms() {
         return;
       }
 
-      const activeChannelId = await resolveActiveChannel(LocalNotifications);
+      await setupAndroidChannels(LocalNotifications);
 
       const pending = await LocalNotifications.getPending();
-      const oldAlarms = (pending.notifications || []).filter((n) => n.id !== 500);
-      if (oldAlarms.length > 0) {
-        await LocalNotifications.cancel({ notifications: oldAlarms });
+      if (pending.notifications && pending.notifications.length > 0) {
+        await LocalNotifications.cancel({ notifications: pending.notifications });
       }
 
+      const profile = SOUND_PROFILES[state.selectedSound] || SOUND_PROFILES.ezan_saba;
       const now = new Date();
       const notifications = [];
       let idCounter = 1001;
@@ -506,7 +412,7 @@ async function syncBackgroundAlarms() {
               id: idCounter++,
               title: `${meta.label} Vakti Girdi (${timeStr})`,
               body: `${state.location.name} için ${meta.label.toLowerCase()} namazı vakti.`,
-              channelId: activeChannelId,
+              channelId: profile.channelId,
               schedule: {
                 at: fireAt,
                 allowWhileIdle: true
@@ -525,240 +431,136 @@ async function syncBackgroundAlarms() {
       console.error(err);
     }
   } else {
-    badgeEl.textContent = "Web Önizleme (Tam özellik için APK kurun)";
+    if ("Notification" in window && Notification.permission === "default") {
+      await Notification.requestPermission().catch(() => {});
+    }
+    badgeEl.textContent = "Web Modu (Arka plan için APK kurun)";
   }
 }
 
 async function triggerTestNotification() {
   const LocalNotifications = getLocalNotificationsPlugin();
+  const profile = SOUND_PROFILES[state.selectedSound] || SOUND_PROFILES.ezan_saba;
+
   if (LocalNotifications) {
     let perm = await LocalNotifications.checkPermissions();
     if (perm.display !== "granted") {
       perm = await LocalNotifications.requestPermissions();
     }
-    const activeChannelId = await resolveActiveChannel(LocalNotifications);
+    await setupAndroidChannels(LocalNotifications);
     const fireDate = new Date(Date.now() + 5000);
     await LocalNotifications.schedule({
       notifications: [
         {
           id: 9999,
           title: "Ezan Vakti Pro - Test Bildirimi",
-          body: "Seçili sesinizle ekran kapalıyken bile bildirim alacaksınız.",
-          channelId: activeChannelId,
+          body: "Ekran kapalıyken bile ezan bildirimleri bu sesle çalacaktır.",
+          channelId: profile.channelId,
           schedule: { at: fireDate, allowWhileIdle: true }
         }
       ]
     });
-    alert("5 saniye içinde bildirim gelecek. Ekranı kilitleyip sesi test edebilirsiniz!");
+    alert("5 saniye içinde bildirim gelecek. Şimdi telefon ekranını kilitleyerek test edebilirsiniz!");
   } else {
-    player.play(state.selectedSound, state.customSounds);
-    alert("Seçili ses önizlemesi çalındı. Ekran kapalıyken bildirim için APK dosyasını kurun.");
-  }
-}
-
-// ==========================================================
-// Özel Ses Dosyası Yükleme & Listeleme Arayüzü
-// ==========================================================
-function refreshSoundDropdown() {
-  const soundSelect = document.getElementById("soundSelect");
-  soundSelect.innerHTML = "";
-
-  const builtinGroup = document.createElement("optgroup");
-  builtinGroup.label = "Hazır Ezan & Uyarı Sesleri";
-  Object.values(BUILTIN_SOUNDS).forEach((s) => {
-    const opt = document.createElement("option");
-    opt.value = s.id;
-    opt.textContent = s.label;
-    if (state.selectedSound === s.id) opt.selected = true;
-    builtinGroup.appendChild(opt);
-  });
-  soundSelect.appendChild(builtinGroup);
-
-  if (state.customSounds.length > 0) {
-    const customGroup = document.createElement("optgroup");
-    customGroup.label = "Yüklediğim Özel Sesler";
-    state.customSounds.forEach((cs) => {
-      const opt = document.createElement("option");
-      opt.value = cs.id;
-      opt.textContent = `🎵 ${cs.name}`;
-      if (state.selectedSound === cs.id) opt.selected = true;
-      customGroup.appendChild(opt);
-    });
-    soundSelect.appendChild(customGroup);
-  }
-}
-
-function renderCustomSoundsList() {
-  const listEl = document.getElementById("customSoundsList");
-  if (state.customSounds.length === 0) {
-    listEl.innerHTML = `<p class="panel-desc">Henüz özel ses dosyası yüklemediniz. Yukarıdaki alandan telefonunuzdaki bir ses dosyasını seçebilirsiniz.</p>`;
-    return;
-  }
-
-  listEl.innerHTML = state.customSounds
-    .map((cs) => {
-      const isSelected = state.selectedSound === cs.id;
-      const sizeKb = Math.round(cs.size / 1024);
-      return `
-        <div class="custom-sound-item ${isSelected ? "selected" : ""}">
-          <div class="sound-item-info">
-            <span class="sound-item-name">🎵 ${cs.name}</span>
-            <span class="sound-item-meta">${sizeKb} KB • ${isSelected ? "Aktif Bildirim Sesi" : "Kullanıma Hazır"}</span>
-          </div>
-          <div class="sound-item-actions">
-            <button class="small-btn" data-action="play" data-id="${cs.id}">Dinle</button>
-            <button class="small-btn" data-action="select" data-id="${cs.id}">${isSelected ? "Seçili ✓" : "Bildirim Yap"}</button>
-            <button class="danger-btn" data-action="delete" data-id="${cs.id}">Sil</button>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
-
-  listEl.querySelectorAll("button").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const id = btn.dataset.id;
-      const action = btn.dataset.action;
-      if (action === "play") {
-        player.play(id, state.customSounds);
-      } else if (action === "select") {
-        state.selectedSound = id;
-        localStorage.setItem("evp_sound", id);
-        refreshSoundDropdown();
-        renderCustomSoundsList();
-        await syncBackgroundAlarms();
-      } else if (action === "delete") {
-        player.stop();
-        await SoundDB.delete(id);
-        state.customSounds = state.customSounds.filter((s) => s.id !== id);
-        if (state.selectedSound === id) {
-          state.selectedSound = "ezan_saba";
-          localStorage.setItem("evp_sound", "ezan_saba");
-        }
-        refreshSoundDropdown();
-        renderCustomSoundsList();
-        await syncBackgroundAlarms();
-      }
-    });
-  });
-}
-
-function initAudioUploader() {
-  const input = document.getElementById("customAudioInput");
-  input.addEventListener("change", (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-
-    if (file.size > 15 * 1024 * 1024) {
-      alert("Lütfen 15 MB boyutundan küçük bir ses dosyası seçin.");
-      return;
+    previewer.play(state.selectedSound);
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification("Ezan Vakti Pro - Test Bildirimi", {
+        body: `${state.location.name} için bildirim testi başarılı.`
+      });
+    } else {
+      alert("Ses önizlemesi çalındı. Ekran kapalıyken tam bildirim için APK paketini telefonunuza kurun.");
     }
-
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const newItem = {
-        id: `custom_${Date.now()}`,
-        name: file.name,
-        size: file.size,
-        dataUrl: reader.result
-      };
-      await SoundDB.put(newItem);
-      state.customSounds.push(newItem);
-      state.selectedSound = newItem.id;
-      localStorage.setItem("evp_sound", newItem.id);
-      refreshSoundDropdown();
-      renderCustomSoundsList();
-      await syncBackgroundAlarms();
-      alert(`"${file.name}" yüklendi ve aktif bildirim sesi olarak ayarlandı!`);
-    };
-    reader.readAsDataURL(file);
-    input.value = "";
-  });
+  }
 }
 
 // ==========================================================
-// Sure Kitaplığı Yönetimi
+// Arayüz Başlatma & Olay Dinleyicileri
 // ==========================================================
-function renderSurahPills() {
-  const pillsEl = document.getElementById("surahPills");
-  pillsEl.innerHTML = SURAHS.map(
-    (s) => `
-      <button class="surah-pill ${s.id === state.activeSurahId ? "active" : ""}" data-surah="${s.id}">
-        ${s.title}
-      </button>
-    `
-  ).join("");
+const citySelect = document.getElementById("citySelect");
+const soundSelect = document.getElementById("soundSelect");
+const masterNotifToggle = document.getElementById("masterNotifToggle");
+const prayerTogglesEl = document.getElementById("prayerToggles");
+const prayersGrid = document.getElementById("prayersGrid");
 
-  pillsEl.querySelectorAll(".surah-pill").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.activeSurahId = btn.dataset.surah;
-      renderSurahPills();
-      renderSurahReader();
+function applyLocation(newLoc) {
+  state.location = newLoc;
+  localStorage.setItem("evp_location", JSON.stringify(state.location));
+  initCities();
+  updateQiblaUI();
+  tick();
+  syncBackgroundAlarms();
+}
+
+function initCities() {
+  citySelect.innerHTML = "";
+  const list = [...CITIES];
+  if (!list.some((c) => c.name === state.location.name)) {
+    list.unshift(state.location);
+  }
+  list.forEach((city, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = city.name;
+    if (city.name === state.location.name) opt.selected = true;
+    citySelect.appendChild(opt);
+  });
+
+  citySelect.onchange = () => {
+    const chosen = list[Number(citySelect.value)];
+    if (!chosen || chosen.name === state.location.name) return;
+    const confirmed = confirm(`Konumunuz değişti (${chosen.name}). Vakitler güncellensin mi?`);
+    if (confirmed) {
+      applyLocation(chosen);
+    } else {
+      initCities();
+    }
+  };
+}
+
+function initNotificationControls() {
+  masterNotifToggle.checked = state.notifEnabled;
+  masterNotifToggle.addEventListener("change", () => {
+    state.notifEnabled = masterNotifToggle.checked;
+    localStorage.setItem("evp_notif_enabled", state.notifEnabled);
+    syncBackgroundAlarms();
+  });
+
+  soundSelect.value = state.selectedSound;
+  soundSelect.addEventListener("change", () => {
+    state.selectedSound = soundSelect.value;
+    localStorage.setItem("evp_sound", state.selectedSound);
+    syncBackgroundAlarms();
+  });
+
+  const previewBtnText = document.getElementById("previewBtnText");
+  document.getElementById("previewSoundBtn").addEventListener("click", () => {
+    previewBtnText.textContent = previewer.isPlaying ? "Sesi Dinle" : "Durdur";
+    previewer.play(state.selectedSound, () => {
+      previewBtnText.textContent = "Sesi Dinle";
+    });
+  });
+
+  document.getElementById("testNotifBtn").addEventListener("click", triggerTestNotification);
+
+  prayerTogglesEl.innerHTML = PRAYER_META.map((p) => {
+    const checked = state.enabledPrayers[p.key] ? "checked" : "";
+    return `
+      <label class="mini-toggle">
+        <span>${p.label}</span>
+        <input type="checkbox" data-prayer="${p.key}" ${checked} />
+      </label>
+    `;
+  }).join("");
+
+  prayerTogglesEl.querySelectorAll("input").forEach((inp) => {
+    inp.addEventListener("change", () => {
+      state.enabledPrayers[inp.dataset.prayer] = inp.checked;
+      localStorage.setItem("evp_enabled_prayers", JSON.stringify(state.enabledPrayers));
+      syncBackgroundAlarms();
     });
   });
 }
 
-function renderSurahReader() {
-  const readerEl = document.getElementById("surahReader");
-  const surah = SURAHS.find((s) => s.id === state.activeSurahId) || SURAHS[0];
-  const showAr = document.getElementById("showArabicCheck").checked;
-  const showTr = document.getElementById("showTranslitCheck").checked;
-  const showMeal = document.getElementById("showMealCheck").checked;
-
-  document.documentElement.style.setProperty("--arabic-size", `${state.arabicFontSize}rem`);
-
-  const basmalaHtml =
-    surah.basmala && showAr
-      ? `<div class="basmala">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</div>`
-      : "";
-
-  const ayahsHtml = surah.ayahs
-    .map(
-      (a) => `
-      <article class="ayah-block">
-        <span class="ayah-num">${a.n}. Ayet</span>
-        ${showAr ? `<div class="ayah-arabic">${a.ar}</div>` : ""}
-        ${showTr ? `<div class="ayah-translit">${a.tr}</div>` : ""}
-        ${showMeal ? `<div class="ayah-meal">${a.meal}</div>` : ""}
-      </article>
-    `
-    )
-    .join("");
-
-  readerEl.innerHTML = `
-    <div class="surah-banner">
-      <h2>${surah.title}</h2>
-      <p>${surah.info}</p>
-    </div>
-    ${basmalaHtml}
-    ${ayahsHtml}
-  `;
-}
-
-function initLibrary() {
-  renderSurahPills();
-  renderSurahReader();
-
-  ["showArabicCheck", "showTranslitCheck", "showMealCheck"].forEach((id) => {
-    document.getElementById(id).addEventListener("change", renderSurahReader);
-  });
-
-  document.getElementById("fontUpBtn").addEventListener("click", () => {
-    state.arabicFontSize = Math.min(2.6, Math.round((state.arabicFontSize + 0.15) * 100) / 100);
-    localStorage.setItem("evp_arabic_size", state.arabicFontSize);
-    renderSurahReader();
-  });
-
-  document.getElementById("fontDownBtn").addEventListener("click", () => {
-    state.arabicFontSize = Math.max(1.15, Math.round((state.arabicFontSize - 0.15) * 100) / 100);
-    localStorage.setItem("evp_arabic_size", state.arabicFontSize);
-    renderSurahReader();
-  });
-}
-
-// ==========================================================
-// Ana Zamanlayıcı ve Arayüz Güncelleme
-// ==========================================================
 function formatTime(date) {
   return date.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
 }
@@ -836,18 +638,15 @@ function tick() {
   }
 
   const nextMeta = PRAYER_META.find((p) => p.key === nextKey);
-  const diffMs = Math.max(0, nextTime - now);
-  const minsLeft = Math.ceil(diffMs / 60000);
-
   document.getElementById("nextPrayerName").textContent = nextMeta.label;
-  document.getElementById("countdownTimer").textContent = formatDuration(diffMs);
+  document.getElementById("countdownTimer").textContent = formatDuration(nextTime - now);
 
   const totalSpan = Math.max(1, nextTime - prevTime);
   const elapsed = Math.max(0, now - prevTime);
   const pct = Math.min(100, Math.max(0, (elapsed / totalSpan) * 100));
   document.getElementById("prayerProgress").style.width = `${pct.toFixed(1)}%`;
 
-  document.getElementById("prayersGrid").innerHTML = PRAYER_META.map((p) => {
+  prayersGrid.innerHTML = PRAYER_META.map((p) => {
     const isActive = p.key === nextKey;
     return `
       <div class="prayer-card ${isActive ? "active" : ""}">
@@ -856,209 +655,88 @@ function tick() {
       </div>
     `;
   }).join("");
+}
 
-  // Sabit Bildirim Çubuğu Özetini Güncelle
-  const summaryLine = PRAYER_META.map((p) => `${p.label} ${formatTime(todayTimes[p.key])}`).join(" • ");
-  document.getElementById("mockupNextTag").textContent = `Sıradaki: ${nextMeta.label}`;
-  document.getElementById("mockupTitle").textContent = `${nextMeta.label} vaktine ${minsLeft} dk kaldı`;
-  document.getElementById("mockupBody").textContent = summaryLine;
+document.getElementById("gpsBtn").addEventListener("click", () => {
+  if (!navigator.geolocation) return alert("Konum servisi desteklenmiyor.");
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const tz = -new Date().getTimezoneOffset() / 60;
+      const detected = {
+        name: `GPS (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`,
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        tz
+      };
+      const confirmed = confirm(`Konumunuz değişti (${detected.name}). Vakitler güncellensin mi?`);
+      if (confirmed) {
+        applyLocation(detected);
+      }
+    },
+    () => alert("Konum alınamadı, lütfen listeden şehir seçin.")
+  );
+});
 
-  // Her dakika değişiminde Android sabit bildirimini tazele
-  const currentMinute = now.getMinutes();
-  if (state.lastOngoingMinute !== currentMinute) {
-    state.lastOngoingMinute = currentMinute;
-    updateOngoingNotificationBar(todayTimes, nextMeta.label, minsLeft, summaryLine);
+const themeToggle = document.getElementById("themeToggle");
+if (localStorage.getItem("evp_theme") === "light") document.body.classList.add("light");
+themeToggle.addEventListener("click", () => {
+  document.body.classList.toggle("light");
+  localStorage.setItem("evp_theme", document.body.classList.contains("light") ? "light" : "dark");
+});
+
+document.getElementById("compassPermBtn").addEventListener("click", async () => {
+  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+    try {
+      const res = await DeviceOrientationEvent.requestPermission();
+      if (res !== "granted") return;
+    } catch { return; }
   }
-}
-
-function initTabs() {
-  const tabBtns = document.querySelectorAll(".tab-btn");
-  const panels = document.querySelectorAll(".tab-panel");
-  tabBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      tabBtns.forEach((b) => {
-        b.classList.remove("active");
-        b.setAttribute("aria-selected", "false");
-      });
-      panels.forEach((p) => p.classList.remove("active"));
-      btn.classList.add("active");
-      btn.setAttribute("aria-selected", "true");
-      document.getElementById(btn.dataset.tab).classList.add("active");
-    });
+  window.addEventListener("deviceorientation", (e) => {
+    const heading = e.webkitCompassHeading || (e.alpha ? 360 - e.alpha : 0);
+    document.getElementById("compassDial").style.transform = `rotate(${-heading}deg)`;
   });
+  alert("Pusula sensörü etkinleştirildi.");
+});
+
+// Zikirmatik
+function renderZikr() {
+  document.getElementById("zikrCount").textContent = state.zikrCount;
+  document.getElementById("zikrTargetText").textContent = state.zikrTarget === 0 ? "∞" : state.zikrTarget;
+  document.getElementById("zikrLap").textContent = state.zikrTarget > 0 ? Math.floor(state.zikrCount / state.zikrTarget) : 0;
 }
 
-function initCities() {
-  const citySelect = document.getElementById("citySelect");
-  citySelect.innerHTML = "";
-  const list = [...CITIES];
-  if (!list.some((c) => c.name === state.location.name)) {
-    list.unshift(state.location);
+document.getElementById("zikrTapBtn").addEventListener("click", () => {
+  state.zikrCount += 1;
+  localStorage.setItem("evp_zikr", state.zikrCount);
+  if (navigator.vibrate) {
+    const hit = state.zikrTarget > 0 && state.zikrCount % state.zikrTarget === 0;
+    navigator.vibrate(hit ? [60, 40, 60] : 20);
   }
-  list.forEach((city, idx) => {
-    const opt = document.createElement("option");
-    opt.value = idx;
-    opt.textContent = city.name;
-    if (city.name === state.location.name) opt.selected = true;
-    citySelect.appendChild(opt);
-  });
-
-  citySelect.onchange = () => {
-    state.location = list[Number(citySelect.value)];
-    localStorage.setItem("evp_location", JSON.stringify(state.location));
-    state.lastOngoingMinute = -1;
-    updateQiblaUI();
-    tick();
-    syncBackgroundAlarms();
-  };
-}
-
-function initControls() {
-  const masterNotifToggle = document.getElementById("masterNotifToggle");
-  masterNotifToggle.checked = state.notifEnabled;
-  masterNotifToggle.addEventListener("change", () => {
-    state.notifEnabled = masterNotifToggle.checked;
-    localStorage.setItem("evp_notif_enabled", state.notifEnabled);
-    syncBackgroundAlarms();
-  });
-
-  const ongoingBarToggle = document.getElementById("ongoingBarToggle");
-  ongoingBarToggle.checked = state.ongoingBar;
-  ongoingBarToggle.addEventListener("change", () => {
-    state.ongoingBar = ongoingBarToggle.checked;
-    localStorage.setItem("evp_ongoing_bar", state.ongoingBar);
-    state.lastOngoingMinute = -1;
-    tick();
-  });
-
-  const soundSelect = document.getElementById("soundSelect");
-  soundSelect.addEventListener("change", () => {
-    state.selectedSound = soundSelect.value;
-    localStorage.setItem("evp_sound", state.selectedSound);
-    renderCustomSoundsList();
-    syncBackgroundAlarms();
-  });
-
-  const previewBtnText = document.getElementById("previewBtnText");
-  document.getElementById("previewSoundBtn").addEventListener("click", () => {
-    previewBtnText.textContent = player.isPlaying ? "Sesi Dinle" : "Durdur";
-    player.play(state.selectedSound, state.customSounds, () => {
-      previewBtnText.textContent = "Sesi Dinle";
-    });
-  });
-
-  document.getElementById("testNotifBtn").addEventListener("click", triggerTestNotification);
-
-  const prayerTogglesEl = document.getElementById("prayerToggles");
-  prayerTogglesEl.innerHTML = PRAYER_META.map((p) => {
-    const checked = state.enabledPrayers[p.key] ? "checked" : "";
-    return `
-      <label class="mini-toggle">
-        <span>${p.label}</span>
-        <input type="checkbox" data-prayer="${p.key}" ${checked} />
-      </label>
-    `;
-  }).join("");
-
-  prayerTogglesEl.querySelectorAll("input").forEach((inp) => {
-    inp.addEventListener("change", () => {
-      state.enabledPrayers[inp.dataset.prayer] = inp.checked;
-      localStorage.setItem("evp_enabled_prayers", JSON.stringify(state.enabledPrayers));
-      syncBackgroundAlarms();
-    });
-  });
-
-  document.getElementById("gpsBtn").addEventListener("click", () => {
-    if (!navigator.geolocation) return alert("Konum servisi desteklenmiyor.");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const tz = -new Date().getTimezoneOffset() / 60;
-        state.location = {
-          name: `GPS (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`,
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          tz
-        };
-        localStorage.setItem("evp_location", JSON.stringify(state.location));
-        state.lastOngoingMinute = -1;
-        initCities();
-        updateQiblaUI();
-        tick();
-        syncBackgroundAlarms();
-      },
-      () => alert("Konum alınamadı, lütfen listeden şehir seçin.")
-    );
-  });
-
-  const themeToggle = document.getElementById("themeToggle");
-  if (localStorage.getItem("evp_theme") === "light") document.body.classList.add("light");
-  themeToggle.addEventListener("click", () => {
-    document.body.classList.toggle("light");
-    localStorage.setItem("evp_theme", document.body.classList.contains("light") ? "light" : "dark");
-  });
-
-  document.getElementById("compassPermBtn").addEventListener("click", async () => {
-    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-      try {
-        const res = await DeviceOrientationEvent.requestPermission();
-        if (res !== "granted") return;
-      } catch { return; }
-    }
-    window.addEventListener("deviceorientation", (e) => {
-      const heading = e.webkitCompassHeading || (e.alpha ? 360 - e.alpha : 0);
-      document.getElementById("compassDial").style.transform = `rotate(${-heading}deg)`;
-    });
-    alert("Pusula sensörü etkinleştirildi.");
-  });
-
-  // Zikirmatik
-  const renderZikr = () => {
-    document.getElementById("zikrCount").textContent = state.zikrCount;
-    document.getElementById("zikrTargetText").textContent = state.zikrTarget === 0 ? "∞" : state.zikrTarget;
-    document.getElementById("zikrLap").textContent = state.zikrTarget > 0 ? Math.floor(state.zikrCount / state.zikrTarget) : 0;
-  };
   renderZikr();
+});
 
-  document.getElementById("zikrTapBtn").addEventListener("click", () => {
-    state.zikrCount += 1;
-    localStorage.setItem("evp_zikr", state.zikrCount);
-    if (navigator.vibrate) {
-      const hit = state.zikrTarget > 0 && state.zikrCount % state.zikrTarget === 0;
-      navigator.vibrate(hit ? [60, 40, 60] : 20);
-    }
+document.getElementById("zikrResetBtn").addEventListener("click", () => {
+  state.zikrCount = 0;
+  localStorage.setItem("evp_zikr", 0);
+  renderZikr();
+});
+
+document.querySelectorAll(".target-btn").forEach((btn) => {
+  btn.classList.toggle("active", Number(btn.dataset.target) === state.zikrTarget);
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".target-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.zikrTarget = Number(btn.dataset.target);
+    localStorage.setItem("evp_target", state.zikrTarget);
     renderZikr();
   });
-
-  document.getElementById("zikrResetBtn").addEventListener("click", () => {
-    state.zikrCount = 0;
-    localStorage.setItem("evp_zikr", 0);
-    renderZikr();
-  });
-
-  document.querySelectorAll(".target-btn").forEach((btn) => {
-    btn.classList.toggle("active", Number(btn.dataset.target) === state.zikrTarget);
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".target-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.zikrTarget = Number(btn.dataset.target);
-      localStorage.setItem("evp_target", state.zikrTarget);
-      renderZikr();
-    });
-  });
-}
+});
 
 // Başlat
-(async function bootstrap() {
-  state.customSounds = await SoundDB.getAll();
-  initTabs();
-  initCities();
-  refreshSoundDropdown();
-  renderCustomSoundsList();
-  initAudioUploader();
-  initControls();
-  initLibrary();
-  updateQiblaUI();
-  tick();
-  setInterval(tick, 1000);
-  await syncBackgroundAlarms();
-})();
+initCities();
+initNotificationControls();
+updateQiblaUI();
+renderZikr();
+tick();
+setInterval(tick, 1000);
+syncBackgroundAlarms();
